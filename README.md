@@ -1,0 +1,72 @@
+# PhishGuard
+
+Phishing URL detection, built as an end-to-end MLOps project.
+
+You send a URL to an API, and PhishGuard answers whether it looks like a phishing link:
+
+```http
+POST /predict
+{"url": "http://secure-login.paypa1-verify.com/account"}
+```
+
+```json
+{"is_phishing": true, "probability": 0.94, "model_version": "1"}
+```
+
+The goal of the project to produce MLOps workflow: data versioning, validation, experiment tracking, testing, CI/CD, containerized serving, Kubernetes deployment and monitoring.
+
+## Dataset
+
+We use the **[PhiUSIIL Phishing URL Dataset](https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset)** (UCI Machine Learning Repository).
+
+- 235,795 URLs: 134,850 legitimate and 100,945 phishing
+- 54 features extracted from the URL and from the web page's source code
+- Target: `label` (1 = legitimate, 0 = phishing)
+
+**We only use the `URL` and `label` columns.** Instead of relying on the precomputed features, we extract our own features directly from the URL string, for example:
+
+- length, number of dots, digits, hyphens and special characters
+- `@` symbol, IP address used as host, number of subdomains
+- character entropy, TLD, HTTPS or not
+- suspicious keywords (`login`, `verify`, `secure`…)
+
+This choice keeps serving simple: the API only needs a URL, with no need to download the web page. The same feature code is used for training and for the API, so the model sees the same inputs in both places.
+
+The raw data is not stored in Git. It is versioned with DVC and stored on DagsHub.
+
+## Architecture
+
+```
+Raw data (DVC + DagsHub)
+  → split → validation → feature extraction + training
+  → MLflow (experiment tracking + model registry)
+  → FastAPI → Docker → Kubernetes (kind)
+  → Prometheus + Grafana (monitoring)
+
+GitHub Actions: lint, tests, security scans, Docker build
+```
+
+## Tech stack
+
+| Area | Tools |
+|---|---|
+| Environment | uv, Python |
+| Data versioning | DVC, DagsHub |
+| Data validation | pandera |
+| Modeling | scikit-learn |
+| Experiment tracking | MLflow (hosted on DagsHub) |
+| Code quality | ruff, pre-commit, pytest |
+| CI/CD & security | GitHub Actions, pip-audit, gitleaks, Dependabot, Trivy |
+| Serving | FastAPI, Docker |
+| Deployment | Kubernetes (kind) |
+| Monitoring | Prometheus, Grafana |
+
+## Team
+
+| Member | Role |
+|---|---|
+| John | Data & reproducibility |
+| Ajay | Features & ML |
+| Zain | Quality, CI/CD & security |
+| Halim | Serving, Kubernetes & monitoring |
+
