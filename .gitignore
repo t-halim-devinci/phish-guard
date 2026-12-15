@@ -1,0 +1,23 @@
+# Python / uv
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secrets
+.env
+
+# Data & models (managed by DVC / MLflow)
+/data/raw/*.csv
+/data/processed/
+*.joblib
+mlruns/
+mlartifacts/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store

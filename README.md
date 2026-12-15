@@ -70,3 +70,10 @@ GitHub Actions: lint, tests, security scans, Docker build
 | Zain | Quality, CI/CD & security |
 | Halim | Serving, Kubernetes & monitoring |
 
+## Getting started
+
+bash
+git clone https://github.com/t-halim-devinci/phish-guard.git
+cd phish-guard
+uv sync
+uv run pytest
