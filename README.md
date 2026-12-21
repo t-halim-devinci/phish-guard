@@ -84,3 +84,15 @@ uv run pytest
 2. Pull the dataset:
 bash
 uv run --env-file .env dvc pull
+
+## API
+```bash
+uv run uvicorn phishguard.api.main:app --reload
+```
+
+| Endpoint | Description |
+|---|---|
+| `GET /health` | liveness: the process is running |
+| `GET /ready` | readiness: the model is loaded |
+| `POST /predict` | `{"url": "..."}` → `is_phishing`, `probability`, `model_version` |
+Interactive docs: http://127.0.0.1:8000/docs. Until the real model exists, the API uses a dummy model.
