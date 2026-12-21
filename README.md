@@ -77,3 +77,10 @@ git clone https://github.com/t-halim-devinci/phish-guard.git
 cd phish-guard
 uv sync
 uv run pytest
+
+
+### Get the data
+1. Copy .env.example to .env and fill in the credentials (ask the team).
+2. Pull the dataset:
+bash
+uv run --env-file .env dvc pull
