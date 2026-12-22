@@ -1,0 +1,21 @@
+{
+  "n_rows": 235795,
+  "class_counts": {
+    "legitimate": 134850,
+    "phishing": 100945
+  },
+  "missing_values": 0,
+  "duplicate_urls": 425,
+  "median_url_length": {
+    "legitimate": 27.0,
+    "phishing": 34.0
+  },
+  "share_https": {
+    "legitimate": 1.0,
+    "phishing": 0.487
+  },
+  "share_with_path": {
+    "legitimate": 0.0,
+    "phishing": 0.599
+  }
+}
