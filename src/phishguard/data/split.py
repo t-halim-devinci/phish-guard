@@ -80,10 +80,7 @@ def main() -> None:
     ]:
         part.to_csv(OUT_DIR / f"{name}.csv", index=False)
 
-        print(
-            f"{name}: {len(part)} rows, "
-            f"phishing share = {part['is_phishing'].mean():.3f}"
-        )
+        print(f"{name}: {len(part)} rows, phishing share = {part['is_phishing'].mean():.3f}")
 
 
 if __name__ == "__main__":
