@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from phishguard!")
+"""PhishGuard: phishing URL detection."""
