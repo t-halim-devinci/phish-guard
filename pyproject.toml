@@ -8,6 +8,7 @@ dependencies = [
     "dvc[s3]>=3.67.1",
     "fastapi>=0.168.4",
     "joblib>=1.6.0",
+    "matplotlib>=3.11.2",
     "pandas>=3.1.2",
     "scikit-learn>=1.10.0",
     "uvicorn>=0.58.0",
@@ -28,3 +29,11 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.7",
 ]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# E/F: errors, I: import order, B: common bugs, UP: modern Python syntax
+select = ["E", "F", "I", "B", "UP"]
