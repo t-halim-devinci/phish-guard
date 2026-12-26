@@ -84,3 +84,11 @@ uv run pytest
 2. Pull the dataset:
 bash
 uv run --env-file .env dvc pull
+
+### Prepare the data
+```bash
+uv run python -m phishguard.data.eda # report in reports/eda/
+uv run python -m phishguard.data.split # clean + split into data/processed/
+uv run python -m phishguard.data.validation # check the splits (exit 1 if invalid)
+```
+Target: `is_phishing` (1 = phishing). The raw `label` column is inverted (1 = legitimate).
