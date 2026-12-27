@@ -85,6 +85,9 @@ uv run pytest
 bash
 uv run --env-file .env dvc pull
 
+The full list of features is `FEATURE_NAMES` in `src/phishguard/features/url_features.py`.
+The same function is used for training and by the API, so features are always computed the same way
+
 ## API
 ```bash
 uv run uvicorn phishguard.api.main:app --reload
