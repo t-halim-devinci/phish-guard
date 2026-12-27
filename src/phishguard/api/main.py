@@ -5,6 +5,7 @@ Docs at: http://127.0.0.1:8000/docs
 
 from contextlib import asynccontextmanager
 from pathlib import Path
+
 import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException
@@ -53,9 +54,7 @@ app = FastAPI(title="PhishGuard API", version="0.1.0", lifespan=lifespan)
 
 
 class PredictRequest(BaseModel):
-    url: str = Field(
-        min_length=1, max_length=2048, examples=["http://paypal-verify.com/login"]
-    )
+    url: str = Field(min_length=1, max_length=2048, examples=["http://paypal-verify.com/login"])
 
 
 class PredictResponse(BaseModel):
