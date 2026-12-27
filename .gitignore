@@ -21,3 +21,5 @@ mlartifacts/
 .vscode/
 .idea/
 .DS_Store
+
+reports/validation.json

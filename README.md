@@ -85,6 +85,15 @@ uv run pytest
 bash
 uv run --env-file .env dvc pull
 
+### Prepare the data
+```bash
+uv run python -m phishguard.data.eda # report in reports/eda/
+uv run python -m phishguard.data.split # clean + split into data/processed/
+uv run python -m phishguard.data.validation # check the splits (exit 1 if invalid)
+```
+Target: `is_phishing` (1 = phishing). The raw `label` column is inverted (1 = legitimate).
+
+### Features
 The full list of features is `FEATURE_NAMES` in `src/phishguard/features/url_features.py`.
 The same function is used for training and by the API, so features are always computed the same way
 
