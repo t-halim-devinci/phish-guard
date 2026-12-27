@@ -92,3 +92,19 @@ uv run python -m phishguard.data.split # clean + split into data/processed/
 uv run python -m phishguard.data.validation # check the splits (exit 1 if invalid)
 ```
 Target: `is_phishing` (1 = phishing). The raw `label` column is inverted (1 = legitimate).
+
+### Features
+The full list of features is `FEATURE_NAMES` in `src/phishguard/features/url_features.py`.
+The same function is used for training and by the API, so features are always computed the same way
+
+## API
+```bash
+uv run uvicorn phishguard.api.main:app --reload
+```
+
+| Endpoint | Description |
+|---|---|
+| `GET /health` | liveness: the process is running |
+| `GET /ready` | readiness: the model is loaded |
+| `POST /predict` | `{"url": "..."}` → `is_phishing`, `probability`, `model_version` |
+Interactive docs: http://127.0.0.1:8000/docs. Until the real model exists, the API uses a dummy model.
