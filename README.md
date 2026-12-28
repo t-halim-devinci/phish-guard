@@ -1,5 +1,7 @@
 # PhishGuard
 
+![CI](https://github.com/t-halim-devinci/phish-guard/actions/workflows/ci.yml/badge.svg)
+
 Phishing URL detection, built as an end-to-end MLOps project.
 
 You send a URL to an API, and PhishGuard answers whether it looks like a phishing link:
@@ -60,6 +62,18 @@ GitHub Actions: lint, tests, security scans, Docker build
 | Serving | FastAPI, Docker |
 | Deployment | Kubernetes (kind) |
 | Monitoring | Prometheus, Grafana |
+
+## Development
+
+```bash
+uv run pre-commit install    # once: run checks before every commit
+uv run ruff format .         # format
+uv run ruff check --fix .    # lint
+uv run pytest --cov          # tests + coverage (min 60%)
+```
+
+CI (GitHub Actions) runs lint and tests on every pull request.
+`main` is protected: a PR needs 1 approval and green CI.
 
 ## Team
 
