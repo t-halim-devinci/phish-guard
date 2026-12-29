@@ -111,6 +111,11 @@ Target: `is_phishing` (1 = phishing). The raw `label` column is inverted (1 = le
 The full list of features is `FEATURE_NAMES` in `src/phishguard/features/url_features.py`.
 The same function is used for training and by the API, so features are always computed the same way
 
+## MLFLOW
+```bash
+uv run --env-file .env python scripts/start_mlflow.py
+```
+
 ## API
 ```bash
 uv run uvicorn phishguard.api.main:app --reload
