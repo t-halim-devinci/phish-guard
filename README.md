@@ -111,6 +111,11 @@ Target: `is_phishing` (1 = phishing). The raw `label` column is inverted (1 = le
 The full list of features is `FEATURE_NAMES` in `src/phishguard/features/url_features.py`.
 The same function is used for training and by the API, so features are always computed the same way
 
+`tests/test_feature_parity.py` compares our features with the dataset's own columns on 5,000 rows:
+IP host, HTTPS, domain length, TLD length and digits agree on at least 99% of rows. Known
+differences: the dataset's `URLLength` is often one less than ours, and it counts the dots of
+an IP address as subdomains.
+
 ## MLFLOW
 ```bash
 uv run --env-file .env python scripts/start_mlflow.py
@@ -127,3 +132,4 @@ uv run uvicorn phishguard.api.main:app --reload
 | `GET /ready` | readiness: the model is loaded |
 | `POST /predict` | `{"url": "..."}` → `is_phishing`, `probability`, `model_version` |
 Interactive docs: http://127.0.0.1:8000/docs. Until the real model exists, the API uses a dummy model.
+
