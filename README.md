@@ -133,3 +133,10 @@ uv run uvicorn phishguard.api.main:app --reload
 | `POST /predict` | `{"url": "..."}` → `is_phishing`, `probability`, `model_version` |
 Interactive docs: http://127.0.0.1:8000/docs. Until the real model exists, the API uses a dummy model.
 
+## Docker
+```bash
+docker build -t phishguard-api:v1 .
+docker run --rm -p 127.0.0.1:8001:8000 phishguard-api:v1
+```
+The image only installs the API dependencies (`uv sync --no-default-groups`): MLflow and DVC
+are in the `pipeline` group and stay out of it. It runs as a non-root user.
