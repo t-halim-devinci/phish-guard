@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: phishguard-config
+data:
+  # Read by the API at startup (os.getenv): change it without rebuilding the image
+  PHISHING_THRESHOLD: "0.5"

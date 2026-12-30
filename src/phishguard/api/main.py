@@ -3,6 +3,7 @@ Run with: uv run uvicorn phishguard.api.main:app --reload
 Docs at: http://127.0.0.1:8000/docs
 """
 
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -12,7 +13,8 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 MODEL_PATH = Path("models/pipeline.joblib")
-THRESHOLD = 0.5
+# Decision threshold: configurable without rebuilding the image (Kubernetes ConfigMap)
+THRESHOLD = float(os.getenv("PHISHING_THRESHOLD", "0.5"))
 
 
 class DummyModel:
