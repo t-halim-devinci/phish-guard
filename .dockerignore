@@ -1,0 +1,22 @@
+.git
+.github
+.venv
+.venv-*
+.env
+.env.*
+.dvc
+data/
+reports/
+tests/
+scripts/
+notebooks/
+mlruns/
+mlartifacts/
+*.db
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.coverage
+htmlcov/
+# Training output (DVC): the image serves the exported champion, not this file
+models/latest.joblib

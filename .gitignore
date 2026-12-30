@@ -23,3 +23,7 @@ mlartifacts/
 .DS_Store
 
 reports/validation.json
+
+# Models: only the folder is in Git (files come from DVC or the MLflow export)
+models/*
+!models/.gitkeep

@@ -1,19 +1,14 @@
 [project]
 name = "phishguard"
 version = "0.1.0"
-description = "Add your description here"
+description = "Phishing URL detection, built as an end-to-end MLOps project"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "boto3>=1.43.117",
-    "dvc[s3]>=3.67.1",
+    # Runtime of the API: the only packages the Docker image installs
     "fastapi>=0.168.4",
     "joblib>=1.6.0",
-    "matplotlib>=3.11.2",
-    "mlflow>=3.19.0",
     "pandas>=3.1.2",
-    "pandera>=0.37.1",
-    "psycopg[binary]>=3.3.11",
     "scikit-learn>=1.10.0",
     "uvicorn>=0.58.0",
 ]
@@ -23,8 +18,17 @@ requires = ["uv_build>=0.13.9,<0.14.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
+# Data + training pipeline: DVC, validation, EDA, MLflow (not needed by the API)
+pipeline = [
+    "boto3>=1.43.117",
+    "dvc[s3]>=3.67.1",
+    "matplotlib>=3.11.2",
+    "mlflow>=3.19.0",
+    "pandera>=0.37.1",
+    "psycopg[binary]>=3.3.11",
+    "pyyaml>=6.0",
+]
 dev = [
-    "dvc>=3.67.1",
     "httpx2>=2.18.1",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
@@ -32,6 +36,9 @@ dev = [
     "ruff>=0.17.7",
 ]
 
+[tool.uv]
+# `uv sync` installs all groups locally; the Docker image uses --no-default-groups
+default-groups = ["dev", "pipeline"]
 
 [tool.ruff]
 line-length = 100
