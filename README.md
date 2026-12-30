@@ -140,3 +140,16 @@ docker run --rm -p 127.0.0.1:8001:8000 phishguard-api:v1
 ```
 The image only installs the API dependencies (`uv sync --no-default-groups`): MLflow and DVC
 are in the `pipeline` group and stay out of it. It runs as a non-root user.
+
+## Kubernetes (kind)
+```bash
+kind create cluster --name phishguard
+docker build -t phishguard-api:v1 .
+kind load docker-image phishguard-api:v1 --name phishguard
+kubectl create namespace phishguard
+kubectl -n phishguard apply -f k8s/
+kubectl -n phishguard port-forward service/phishguard-api 8002:80
+```
+
+2 replicas behind a Service, readiness probe on `/ready`, liveness probe on `/health`.
+The decision threshold comes from the ConfigMap (`PHISHING_THRESHOLD`).
