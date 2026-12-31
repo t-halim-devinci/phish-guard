@@ -75,6 +75,9 @@ uv run pytest --cov          # tests + coverage (min 60%)
 CI (GitHub Actions) runs lint and tests on every pull request.
 `main` is protected: a PR needs 1 approval and green CI.
 
+Security checks in CI: `pip-audit` (vulnerable dependencies) and Gitleaks (committed secrets).
+Dependabot proposes updates every week. See [SECURITY.md](SECURITY.md).
+
 ## Team
 
 | Member | Role |
