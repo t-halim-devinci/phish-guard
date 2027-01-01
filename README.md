@@ -207,3 +207,10 @@ uv run python -m phishguard.monitoring.traffic --n 300 # normal traffic
 uv run python -m phishguard.monitoring.traffic --n 600 --phishing-share 0.95 # phishing wave
 ```
 Sends test-set URLs to `--api` (default `http://127.0.0.1:8002`, the Kubernetes port-forward).
+
+## Limitations
+
+- **Dataset bias:** every legitimate URL is `https://www.` + a domain with no path, so simple URL features separate the classes almost perfectly. Real-world scores would be lower.
+- **Upper bound:** with the dataset's 50 features (many computed from the web page), the same random forest reaches F1 = 1.0 on the test set, vs 0.9976 with our 18 URL features (`python -m phishguard.models.upper_bound`, MLflow experiment `phishguard-upper-bound`).
+  We don't serve it: the API would have to download each page.
+
