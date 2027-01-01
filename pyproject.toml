@@ -21,7 +21,7 @@ build-backend = "uv_build"
 # Data + training pipeline: DVC, validation, EDA, MLflow (not needed by the API)
 pipeline = [
     "boto3>=1.43.117",
-    "dvc[s3]>=3.67.1",
+    "dvc[s3]>=3.68.0",
     "matplotlib>=3.11.2",
     "mlflow>=3.19.0",
     "pandera>=0.37.1",
