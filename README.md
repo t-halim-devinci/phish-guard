@@ -34,12 +34,12 @@ We use the **[PhiUSIIL Phishing URL Dataset](https://archive.ics.uci.edu/dataset
 
 This choice keeps serving simple: the API only needs a URL, with no need to download the web page. The same feature code is used for training and for the API, so the model sees the same inputs in both places.
 
-The raw data is not stored in Git. It is versioned with DVC and stored on DagsHub.
+The raw data is not stored in Git. It is versioned with DVC and stored on Backblaze B2 (DVC + MLflow artifacts) and Neon (MLflow runs)
 
 ## Architecture
 
 ```
-Raw data (DVC + DagsHub)
+Raw data (DVC + Backblaze B2 (DVC + MLflow artifacts) and Neon (MLflow runs) )
   → split → validation → feature extraction + training
   → MLflow (experiment tracking + model registry)
   → FastAPI → Docker → Kubernetes (kind)
@@ -53,10 +53,10 @@ GitHub Actions: lint, tests, security scans, Docker build
 | Area | Tools |
 |---|---|
 | Environment | uv, Python |
-| Data versioning | DVC, DagsHub |
+| Data versioning | DVC, Backblaze B2 (DVC + MLflow artifacts) and Neon (MLflow runs) |
 | Data validation | pandera |
 | Modeling | scikit-learn |
-| Experiment tracking | MLflow (hosted on DagsHub) |
+| Experiment tracking | MLflow (hosted on Backblaze B2 (DVC + MLflow artifacts) and Neon (MLflow runs)) |
 | Code quality | ruff, pre-commit, pytest |
 | CI/CD & security | GitHub Actions, pip-audit, gitleaks, Dependabot, Trivy |
 | Serving | FastAPI, Docker |
@@ -153,3 +153,31 @@ kubectl -n phishguard port-forward service/phishguard-api 8002:80
 
 2 replicas behind a Service, readiness probe on `/ready`, liveness probe on `/health`.
 The decision threshold comes from the ConfigMap (`PHISHING_THRESHOLD`).
+
+
+## Reproduce the pipeline
+
+Start the shared MLflow server in terminal 1:
+
+```bash
+uv run --env-file .env python scripts/start_mlflow.py
+```
+
+Run the DVC pipeline in terminal 2:
+
+```bash
+uv run --env-file .env dvc repro
+```
+
+View metrics:
+
+```bash
+uv run dvc metrics show
+```
+
+View the pipeline:
+
+```bash
+uv run dvc dag
+```
+
