@@ -34,12 +34,12 @@ We use the **[PhiUSIIL Phishing URL Dataset](https://archive.ics.uci.edu/dataset
 
 This choice keeps serving simple: the API only needs a URL, with no need to download the web page. The same feature code is used for training and for the API, so the model sees the same inputs in both places.
 
-The raw data is not stored in Git. It is versioned with DVC and stored on DagsHub.
+The raw data is not stored in Git. It is versioned with DVC and stored on Backblaze B2 (DVC + MLflow artifacts) and Neon (MLflow runs)
 
 ## Architecture
 
 ```
-Raw data (DVC + DagsHub)
+Raw data (DVC + Backblaze B2 (DVC + MLflow artifacts) and Neon (MLflow runs) )
   → split → validation → feature extraction + training
   → MLflow (experiment tracking + model registry)
   → FastAPI → Docker → Kubernetes (kind)
@@ -53,10 +53,10 @@ GitHub Actions: lint, tests, security scans, Docker build
 | Area | Tools |
 |---|---|
 | Environment | uv, Python |
-| Data versioning | DVC, DagsHub |
+| Data versioning | DVC, Backblaze B2 (DVC + MLflow artifacts) and Neon (MLflow runs) |
 | Data validation | pandera |
 | Modeling | scikit-learn |
-| Experiment tracking | MLflow (hosted on DagsHub) |
+| Experiment tracking | MLflow (hosted on Backblaze B2 (DVC + MLflow artifacts) and Neon (MLflow runs)) |
 | Code quality | ruff, pre-commit, pytest |
 | CI/CD & security | GitHub Actions, pip-audit, gitleaks, Dependabot, Trivy |
 | Serving | FastAPI, Docker |
@@ -74,6 +74,9 @@ uv run pytest --cov          # tests + coverage (min 60%)
 
 CI (GitHub Actions) runs lint and tests on every pull request.
 `main` is protected: a PR needs 1 approval and green CI.
+
+Security checks in CI: `pip-audit` (vulnerable dependencies) and Gitleaks (committed secrets).
+Dependabot proposes updates every week. See [SECURITY.md](SECURITY.md).
 
 ## Team
 
@@ -164,3 +167,31 @@ uv run --env-file .env python -m phishguard.models.register # best run -> @champ
 Models: `dummy`, `logreg`, `random_forest` (parameters in `params.yaml`). Each run logs its
 parameters, metrics, data version and model to MLflow. The best run by f1 is registered as
 `phishguard` with the alias `@champion`.
+
+
+## Reproduce the pipeline
+
+Start the shared MLflow server in terminal 1:
+
+```bash
+uv run --env-file .env python scripts/start_mlflow.py
+```
+
+Run the DVC pipeline in terminal 2:
+
+```bash
+uv run --env-file .env dvc repro
+```
+
+View metrics:
+
+```bash
+uv run dvc metrics show
+```
+
+View the pipeline:
+
+```bash
+uv run dvc dag
+```
+

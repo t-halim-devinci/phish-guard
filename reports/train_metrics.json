@@ -1,0 +1,8 @@
+{
+  "model": "random_forest",
+  "accuracy": 0.9982,
+  "precision": 1.0,
+  "recall": 0.9958,
+  "f1": 0.9979,
+  "roc_auc": 0.9985
+}
