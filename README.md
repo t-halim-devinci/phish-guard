@@ -200,3 +200,10 @@ View the pipeline:
 ```bash
 uv run dvc dag
 ```
+
+## Traffic generator
+```bash
+uv run python -m phishguard.monitoring.traffic --n 300 # normal traffic
+uv run python -m phishguard.monitoring.traffic --n 600 --phishing-share 0.95 # phishing wave
+```
+Sends test-set URLs to `--api` (default `http://127.0.0.1:8002`, the Kubernetes port-forward).
