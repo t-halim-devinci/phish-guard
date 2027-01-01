@@ -3,6 +3,7 @@
 Uses a throwaway local MLflow store in a temporary folder: no server, runs in CI.
 """
 
+import json
 import sys
 from pathlib import Path
 
@@ -58,3 +59,20 @@ def test_train_register_and_load_champion(tiny_project, monkeypatch, sample_df):
 def test_register_without_runs_stops_with_a_message(tiny_project):
     with pytest.raises(SystemExit, match="train a model first"):
         register.best_run()
+
+
+def test_export_creates_the_serving_bundle(tiny_project, monkeypatch):
+    """train -> register -> export -> the API loads the bundle with its version."""
+    from phishguard.api import main as api
+    from phishguard.models import export
+
+    for module, name in [(train, "train"), (register, "register")]:
+        monkeypatch.setattr(sys, "argv", [name])
+        module.main()
+    export.main()
+
+    assert Path("models/pipeline.joblib").exists()
+    info = json.loads(Path("models/model_info.json").read_text())
+    assert info["version"] == "1"
+    model, version = api.load_model()  # relative paths: reads the bundle we just exported
+    assert version == "phishguard-v1"
