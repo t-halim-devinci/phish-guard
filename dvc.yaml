@@ -1,0 +1,43 @@
+
+stages:
+  split:
+    cmd: python -m phishguard.data.split
+    deps:
+      - data/raw/PhiUSIIL_Phishing_URL_Dataset.csv
+      - src/phishguard/data/split.py
+    outs:
+      - data/processed
+
+  validate:
+    cmd: python -m phishguard.data.validation
+    deps:
+      - data/processed
+      - src/phishguard/data/validation.py
+    outs:
+      - reports/validation.json:
+          cache: false
+
+  train:
+    cmd: python -m phishguard.models.train
+    deps:
+      - data/processed
+      - reports/validation.json
+      - src/phishguard/features/url_features.py
+      - src/phishguard/models/train.py
+    params:
+      - train
+    outs:
+      - models/latest.joblib
+    metrics:
+      - reports/train_metrics.json:
+          cache: false
+
+  evaluate:
+    cmd: python -m phishguard.models.evaluate
+    deps:
+      - data/processed
+      - models/latest.joblib
+      - src/phishguard/models/evaluate.py
+    metrics:
+      - reports/test_metrics.json:
+          cache: false
