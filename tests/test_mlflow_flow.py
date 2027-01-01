@@ -1,4 +1,4 @@
-"""End-to-end MLflow flow on a tiny dataset: train -> log a run (register comes next).
+"""End-to-end MLflow flow on a tiny dataset: train -> log -> register -> @champion -> load.
 
 Uses a throwaway local MLflow store in a temporary folder: no server, runs in CI.
 """
@@ -7,10 +7,12 @@ import sys
 from pathlib import Path
 
 import mlflow
+import pandas as pd
 import pytest
 import yaml
+from mlflow import MlflowClient
 
-from phishguard.models import train
+from phishguard.models import register, train
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -38,3 +40,21 @@ def test_train_logs_a_run_to_mlflow(tiny_project, monkeypatch):
     assert len(runs) == 1
     assert runs.loc[0, "tags.model_type"] == "logreg"
     assert 0 <= runs.loc[0, "metrics.f1"] <= 1
+
+
+def test_train_register_and_load_champion(tiny_project, monkeypatch, sample_df):
+    monkeypatch.setattr(sys, "argv", ["train"])
+    train.main()
+    assert Path("models/latest.joblib").exists()
+    monkeypatch.setattr(sys, "argv", ["register"])
+    register.main()
+    version = MlflowClient().get_model_version_by_alias("phishguard", "champion")
+    assert str(version.version) == "1"
+    model = mlflow.sklearn.load_model("models:/phishguard@champion")
+    proba = model.predict_proba(pd.DataFrame({"url": sample_df["url"]}))
+    assert proba.shape == (len(sample_df), 2)
+
+
+def test_register_without_runs_stops_with_a_message(tiny_project):
+    with pytest.raises(SystemExit, match="train a model first"):
+        register.best_run()

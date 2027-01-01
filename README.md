@@ -156,6 +156,17 @@ kubectl -n phishguard port-forward service/phishguard-api 8002:80
 
 2 replicas behind a Service, readiness probe on `/ready`, liveness probe on `/health`.
 The decision threshold comes from the ConfigMap (`PHISHING_THRESHOLD`).
+## Training
+
+```bash
+uv run --env-file .env python scripts/start_mlflow.py # terminal 1
+uv run --env-file .env python -m phishguard.models.train --model logreg # terminal 2
+uv run --env-file .env python -m phishguard.models.register # best run -> @champion
+```
+
+Models: `dummy`, `logreg`, `random_forest` (parameters in `params.yaml`). Each run logs its
+parameters, metrics, data version and model to MLflow. The best run by f1 is registered as
+`phishguard` with the alias `@champion`.
 
 
 ## Reproduce the pipeline
