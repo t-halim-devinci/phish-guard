@@ -1,0 +1,20 @@
+{
+  "train": {
+    "rows": 164758,
+    "phishing_share": 0.427,
+    "valid": true,
+    "errors": []
+  },
+  "valid": {
+    "rows": 35306,
+    "phishing_share": 0.427,
+    "valid": true,
+    "errors": []
+  },
+  "test": {
+    "rows": 35306,
+    "phishing_share": 0.427,
+    "valid": true,
+    "errors": []
+  }
+}

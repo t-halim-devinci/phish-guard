@@ -1,0 +1,95 @@
+schema: '2.0'
+stages:
+  split:
+    cmd: python -m phishguard.data.split
+    deps:
+    - path: data/raw/PhiUSIIL_Phishing_URL_Dataset.csv
+      hash: md5
+      md5: 769ba530b3629c4c2f9896abf642aefa
+      size: 56854345
+    - path: src/phishguard/data/split.py
+      hash: md5
+      md5: f5d093478c2b294e02ee178ef2388472
+      size: 2186
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: 6b5b47d3362a9412797947efdda0ef70.dir
+      size: 9259655
+      nfiles: 3
+  validate:
+    cmd: python -m phishguard.data.validation
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 6b5b47d3362a9412797947efdda0ef70.dir
+      size: 9259655
+      nfiles: 3
+    - path: src/phishguard/data/validation.py
+      hash: md5
+      md5: 557cdda418e4de492c3666237767aa7c
+      size: 1854
+    outs:
+    - path: reports/validation.json
+      hash: md5
+      md5: b58ffb4842cc25a9c25a5426172bd416
+      size: 327
+  train:
+    cmd: python -m phishguard.models.train
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 6b5b47d3362a9412797947efdda0ef70.dir
+      size: 9259655
+      nfiles: 3
+    - path: reports/validation.json
+      hash: md5
+      md5: b58ffb4842cc25a9c25a5426172bd416
+      size: 327
+    - path: src/phishguard/features/url_features.py
+      hash: md5
+      md5: 5258b734555dc85f30a7671cadbe07a2
+      size: 3413
+    - path: src/phishguard/models/train.py
+      hash: md5
+      md5: 83832c7f00efb50364bb919d1195c352
+      size: 6060
+    params:
+      params.yaml:
+        train:
+          model: random_forest
+          seed: 42
+          alpha: 1.0
+          max_iter: 1000
+          n_estimators: 100
+          max_depth: 12
+    outs:
+    - path: models/latest.joblib
+      hash: md5
+      md5: b1e819bf786763c2d960b032c481926a
+      size: 3363627
+    - path: reports/train_metrics.json
+      hash: md5
+      md5: 6b6bb6c0da97e0279278cf30f45ab0e1
+      size: 136
+  evaluate:
+    cmd: python -m phishguard.models.evaluate
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 6b5b47d3362a9412797947efdda0ef70.dir
+      size: 9259655
+      nfiles: 3
+    - path: models/latest.joblib
+      hash: md5
+      md5: b1e819bf786763c2d960b032c481926a
+      size: 3363627
+    - path: src/phishguard/models/evaluate.py
+      hash: md5
+      md5: 7c5343eba19e2768c0b446a741d7a140
+      size: 832
+    outs:
+    - path: reports/test_metrics.json
+      hash: md5
+      md5: f98e770e60d47ceabfd4ca5cba45251b
+      size: 110

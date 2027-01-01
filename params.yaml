@@ -1,6 +1,6 @@
 # Training parameters, read by src/phishguard/models/train.py and tracked by DVC
 train:
-  model: logreg # dummy | logreg | random_forest
+  model: random_forest # dummy | logreg | random_forest
   seed: 42
   # logreg
   alpha: 1.0 # regularization strength (higher = simpler model)
