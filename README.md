@@ -134,7 +134,13 @@ uv run uvicorn phishguard.api.main:app --reload
 | `GET /health` | liveness: the process is running |
 | `GET /ready` | readiness: the model is loaded |
 | `POST /predict` | `{"url": "..."}` → `is_phishing`, `probability`, `model_version` |
-Interactive docs: http://127.0.0.1:8000/docs. Until the real model exists, the API uses a dummy model.
+Interactive docs: http://127.0.0.1:8000/docs.
+
+To serve the current champion, export it from the MLflow registry first:
+```bash
+uv run --env-file .env python -m phishguard.models.export # writes models/pipeline.joblib
+```
+Without an exported model, the API falls back to a dummy model (`model_version: "dummy"`).
 
 ## Docker
 ```bash
@@ -194,4 +200,3 @@ View the pipeline:
 ```bash
 uv run dvc dag
 ```
-

@@ -3,6 +3,7 @@ Run with: uv run uvicorn phishguard.api.main:app --reload
 Docs at: http://127.0.0.1:8000/docs
 """
 
+import json
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -15,6 +16,7 @@ from pydantic import BaseModel, Field
 MODEL_PATH = Path("models/pipeline.joblib")
 # Decision threshold: configurable without rebuilding the image (Kubernetes ConfigMap)
 THRESHOLD = float(os.getenv("PHISHING_THRESHOLD", "0.5"))
+MODEL_INFO_PATH = Path("models/model_info.json")
 
 
 class DummyModel:
@@ -35,8 +37,14 @@ class DummyModel:
 
 
 def load_model():
+    """Load the exported champion (pipeline.joblib + model_info.json), else the dummy model."""
     if MODEL_PATH.exists():
-        return joblib.load(MODEL_PATH), "local-file"
+        model = joblib.load(MODEL_PATH)
+        version = "unknown"
+        if MODEL_INFO_PATH.exists():
+            info = json.loads(MODEL_INFO_PATH.read_text())
+            version = f"{info['name']}-v{info['version']}"
+        return model, version
     model = DummyModel()
     return model, model.version
 
